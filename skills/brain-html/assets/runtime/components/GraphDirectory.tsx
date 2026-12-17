@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ClipboardList, UserRound, Wrench, type LucideIcon } from 'lucide-react';
 import { VantageMark } from '@/components/VantageMark';
 import type { DirectoryGroup } from '@/lib/knowledge-graph';
@@ -42,6 +43,30 @@ export function GraphDirectory({
   onShowAllPillars?: () => void;
   className?: string;
 }) {
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('all');
+  const search = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const total = groups.reduce((n, group) => n + group.rows.length, 0);
+  const results = useMemo(() => {
+    const terms = query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+    return groups
+      .filter(group => kind === 'all' || group.kind === kind)
+      .map(group => ({
+        ...group,
+        rows: terms.length ? group.rows.filter(row => {
+          const text = (row.label + ' ' + row.sub).normalize('NFKC').toLowerCase();
+          return terms.every(term => text.includes(term));
+        }) : group.rows,
+      }))
+      .filter(group => group.rows.length);
+  }, [groups, kind, query]);
+  const count = results.reduce((n, group) => n + group.rows.length, 0);
+  function updateFilters(text: string, type: string) {
+    setQuery(text);
+    setKind(type);
+    list.current?.scrollTo(0, 0);
+  }
   // collapsed → a slim vertical rail hugging the edge; click brings it back
   if (collapsed) {
     return (
@@ -65,6 +90,9 @@ export function GraphDirectory({
     >
       <div className="flex items-center justify-between border-b border-os-border px-3 py-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-os-dim">목록</span>
+        <span role="status" className="mr-auto ml-2 font-mono text-[11px] text-os-muted">
+          {count} / {total}
+        </span>
         {onToggleCollapse && (
           <button
             type="button"
@@ -77,8 +105,54 @@ export function GraphDirectory({
           </button>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
-        {groups.every((g) => g.rows.length === 0) && (
+      {total > 0 && (
+        <div className="flex shrink-0 gap-1.5 border-b border-os-border p-2 text-xs text-os-text">
+          <input
+            ref={search}
+            type="search"
+            aria-label="목록 검색"
+            placeholder="이름 · 소속 검색"
+            className="min-w-0 flex-1 rounded-ctl border border-os-border-strong bg-os-bg px-2 py-2"
+            value={query}
+            onChange={event => updateFilters(event.target.value, kind)}
+            onKeyDown={event => {
+              if (event.nativeEvent.isComposing) return;
+              if (event.key === 'Escape' && query) {
+                event.preventDefault();
+                event.stopPropagation();
+                updateFilters('', kind);
+              } else if (event.key === 'Enter' && count) {
+                event.preventDefault();
+                onPick(results[0].kind, results[0].rows[0].id);
+              }
+            }}
+          />
+          <select
+            aria-label="목록 유형"
+            className="max-w-[43%] rounded-ctl border border-os-border-strong bg-os-bg px-1"
+            value={kind}
+            onChange={event => updateFilters(query, event.target.value)}
+          >
+            <option value="all">전체</option>
+            {groups.map(group => (
+              <option key={group.kind} value={group.kind} disabled={!group.rows.length}>
+                {group.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2">
+        {total > 0 && !count && (
+          <div className="px-2 py-5 text-center text-xs text-os-muted">
+            <p>일치하는 항목이 없습니다.</p>
+            <button type="button" className="mt-2 p-2 text-os-text underline"
+              onClick={() => { updateFilters('', 'all'); search.current?.focus(); }}>
+              목록 필터 초기화
+            </button>
+          </div>
+        )}
+        {!total && (
           <div className="px-2 py-6 text-center">
             <p className="font-mono text-[11px] text-os-muted">선택한 축이 없습니다.</p>
             {onShowAllPillars && (
@@ -96,10 +170,9 @@ export function GraphDirectory({
             )}
           </div>
         )}
-        {groups.map((g, gi) => {
+        {results.map((g, gi) => {
           const Icon = GROUP_ICON[g.kind];
           const color = GROUP_COLOR[g.kind];
-          if (g.rows.length === 0) return null;
           return (
             <div key={g.kind} className={gi > 0 ? 'mt-2 border-t border-os-border pt-0.5' : undefined}>
               {/* segment title carries the kind's COLOR; SOLID background so the
@@ -133,7 +206,7 @@ export function GraphDirectory({
                   <span className="min-w-0 flex-1 truncate text-[13px] leading-snug text-os-text group-hover:text-white">
                     {r.label}
                   </span>
-                  <span className="shrink-0 font-mono text-[10px] text-os-dim group-hover:text-os-muted">{r.sub}</span>
+                  <span className="max-w-[40%] truncate font-mono text-[10px] text-os-dim group-hover:text-os-muted">{r.sub}</span>
                 </button>
               ))}
             </div>

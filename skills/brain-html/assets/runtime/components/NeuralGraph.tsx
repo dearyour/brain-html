@@ -297,14 +297,14 @@ export function NeuralGraph({
 
       {/* the everything-index, same list as the graph view — hover a row to
           spotlight its neuron without clicking, click to open its detail */}
-      <div className="absolute bottom-3 right-3 top-16 z-[6] flex w-72 max-[820px]:hidden">
+      <div className="h-80 p-2 min-[821px]:absolute min-[821px]:bottom-3 min-[821px]:right-3 min-[821px]:top-16 min-[821px]:z-[6] min-[821px]:h-auto min-[821px]:w-72 min-[821px]:p-0">
         <GraphDirectory groups={directory} onPick={pickFromDirectory} onHover={hoverFromDirectory} className="h-full" />
       </div>
 
       {/* the same detail panels as the radial view, opened by clicking a
           neuron — absolute overlay so the network never reflows */}
       {selectedId && (
-        <div className="absolute inset-y-0 right-0 z-10 w-80 border-l border-os-border-strong bg-os-bg/95 backdrop-blur">
+        <div className="absolute inset-y-0 right-0 z-10 w-80 max-w-full overflow-y-auto border-l border-os-border-strong bg-os-bg/95 backdrop-blur">
           <NeuralDetail
             nodeId={selectedId}
             graph={graph}

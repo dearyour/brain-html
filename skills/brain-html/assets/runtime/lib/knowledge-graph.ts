@@ -156,7 +156,7 @@ export function graphDirectory(
     },
     {
       kind: 'task',
-      title: 'SOPs',
+      title: '업무',
       rows: tasks
         .map((t) => ({ id: `task:${t.id}`, label: t.title, sub: deptName.get(t.departmentId) ?? t.departmentId, deptIds: [t.departmentId] }))
         .sort(byLabel),

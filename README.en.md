@@ -24,6 +24,8 @@ Concentric knowledge graphs, layered radar diagnostics, moving funnel orbits, an
 | **4 · AdPilot** | Inertia-rotating globe, city pins, red light source, metrics matrix | Regional/global distribution, campaigns, reach |
 | **5 · Personas** | Role org charts, persona switching, color-coded knowledge graph | Teams, roles, user types, operating models |
 
+In Brain’s radial and neural views, search the directory by name or department. Separate words with spaces to match all of them, or narrow the results by type. In the search box, press `Enter` to open the first match or `Esc` to clear the query. On small screens the directory appears below the graph.
+
 If you don't pick one, the skill chooses from what you're trying to learn: relations → Brain, multi-axis status → Doctor, sequential progress → Funnel, real coordinates → AdPilot, role structure → Personas. It adds a secondary mode only when the request needs one, and never invents fake cities for a globe.
 
 ## Install
