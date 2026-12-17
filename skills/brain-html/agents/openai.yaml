@@ -1,0 +1,6 @@
+interface:
+  display_name: "Brain HTML · 5가지 그래프"
+  short_description: "브레인 지식망 · 닥터 레이더 · 퍼널 궤도 · 애드파일럿 지구본 · 페르소나 조직도"
+  default_prompt: "$brain-html로 인터랙티브 HTML을 만들어줘. 브레인·닥터·퍼널·애드파일럿·페르소나 보기를 보여주고, 선택하지 않으면 요청에 맞게 골라줘."
+policy:
+  allow_implicit_invocation: true
